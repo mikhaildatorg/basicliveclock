@@ -3,80 +3,95 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Live Dark Clock</title>
+    <title>Basic Live Clock</title>
     <style>
-        /* 100% Black background and centered content */
+        /* Base Styles */
         body, html {
             margin: 0;
             padding: 0;
             width: 100%;
             height: 100%;
-            background-color: #000000;
+            background-color: #000000; /* Always black */
             display: flex;
             justify-content: center;
             align-items: center;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            color: #4a4a4a; /* Slightly gray color */
             overflow: hidden;
             user-select: none;
+            transition: color 0.5s ease; /* Smooth transition when colors change */
         }
 
         .container {
             text-align: center;
         }
 
-        /* Large clock text */
+        /* Default Night Mode (9pm - 9am): Dimmer Gray */
+        body {
+            color: #4a4a4a;
+        }
+
+        /* Day Mode (9am - 9pm): Light Gray/White */
+        body.day-mode {
+            color: #e0e0e0;
+        }
+
         #clock {
             font-size: 8rem;
             font-weight: 200;
             margin-bottom: 0.5rem;
+            line-height: 1;
         }
 
-        /* Smaller date text */
         #date {
-            font-size: 1.5rem;
+            font-size: 1.6rem;
             font-weight: 400;
-            letter-spacing: 1px;
-            text-transform: none;
+            letter-spacing: 0.5px;
         }
 
-        /* Responsive scaling for mobile devices */
-        @media (max-width: 600px) {
-            #clock { font-size: 4rem; }
-            #date { font-size: 1rem; }
+        @media (max-width: 768px) {
+            #clock { font-size: 5rem; }
+            #date { font-size: 1.2rem; }
         }
     </style>
 </head>
 <body>
 
     <div class="container">
-        <div id="clock">--:-- --</div>
-        <div id="date">---, --- --, ----</div>
+        <div id="clock">00:00 AM</div>
+        <div id="date">---, --- 00, 0000</div>
     </div>
 
     <script>
         function updateClock() {
             const now = new Date();
+            const hours24 = now.getHours();
 
-            // Format Time (9:41 AM)
-            let hours = now.getHours();
+            // 1. Handle background/text logic
+            // Between 9 (9am) and 21 (9pm)
+            if (hours24 >= 9 && hours24 < 21) {
+                document.body.classList.add('day-mode');
+            } else {
+                document.body.classList.remove('day-mode');
+            }
+
+            // 2. Format Time
+            let hours12 = hours24 % 12;
+            hours12 = hours12 ? hours12 : 12; 
             const minutes = String(now.getMinutes()).padStart(2, '0');
-            const ampm = hours >= 12 ? 'PM' : 'AM';
-            hours = hours % 12;
-            hours = hours ? hours : 12; // The hour '0' should be '12'
+            const ampm = hours24 >= 12 ? 'PM' : 'AM';
             
-            const timeString = `${hours}:${minutes} ${ampm}`;
+            document.getElementById('clock').textContent = `${hours12}:${minutes} ${ampm}`;
 
-            // Format Date (Sun, May 10, 2026)
-            const options = { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' };
-            const dateString = now.toLocaleDateString('en-US', options);
-
-            // Inject into HTML
-            document.getElementById('clock').textContent = timeString;
-            document.getElementById('date').textContent = dateString;
+            // 3. Format Date
+            const options = { 
+                weekday: 'short', 
+                month: 'short', 
+                day: 'numeric', 
+                year: 'numeric' 
+            };
+            document.getElementById('date').textContent = now.toLocaleDateString('en-US', options);
         }
 
-        // Run clock immediately and then every second
         updateClock();
         setInterval(updateClock, 1000);
     </script>
